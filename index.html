@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b78">
+  <meta name="description" content="Discover products from sellers across Kenya on GeoMarket Kenya.">
+  <title>GeoMarket Kenya | Shop local</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="GeoMarket Kenya home">
+      <span class="brand-mark">G</span>
+      <span>GeoMarket <b>Kenya</b></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="nav" id="mainNav">
+      <a href="#categories">Categories</a>
+      <a href="#featured">Featured</a>
+      <a href="#how-it-works">How it works</a>
+      <button class="btn btn-outline" data-auth="login">Log in</button>
+      <button class="btn btn-primary" data-auth="register">Register</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">YOUR MARKETPLACE. YOUR KENYA.</span>
+        <h1>Find what you need.<br><span>Buy and sell locally.</span></h1>
+        <p>Discover useful products and great finds from sellers across Kenya, all in one place.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-large" href="#featured">Explore products</a>
+          <button class="btn btn-light btn-large" data-auth="register">Start selling</button>
+        </div>
+        <div class="trust-line"><span>✓</span> Simple · Local · Made for Kenya</div>
+      </div>
+      <div class="hero-art" aria-label="Marketplace illustration">
+        <div class="art-circle"></div>
+        <div class="art-card card-one"><span>🛍️</span><b>Local finds</b><small>Discover more</small></div>
+        <div class="art-card card-two"><span>📦</span><b>Great choices</b><small>Everyday essentials</small></div>
+        <div class="art-card card-three"><span>🇰🇪</span><b>Made for Kenya</b><small>Shop in KSh</small></div>
+      </div>
+    </section>
+
+    <section class="search-section" aria-label="Search products">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="What are you looking for?" aria-label="Search products">
+        <button class="btn btn-primary" id="searchButton">Search</button>
+      </div>
+      <p id="searchStatus" class="search-status">Explore a selection of sample marketplace listings.</p>
+    </section>
+
+    <section class="section" id="categories">
+      <div class="section-heading">
+        <div><span class="eyebrow">BROWSE BY INTEREST</span><h2>Popular categories</h2></div>
+      </div>
+      <div class="category-grid">
+        <button class="category" data-category="Electronics"><span>📱</span><b>Electronics</b></button>
+        <button class="category" data-category="Fashion"><span>👕</span><b>Fashion</b></button>
+        <button class="category" data-category="Home"><span>🏠</span><b>Home & Living</b></button>
+        <button class="category" data-category="Agriculture"><span>🌱</span><b>Agriculture</b></button>
+        <button class="category" data-category="Vehicles"><span>🚲</span><b>Vehicles</b></button>
+        <button class="category" data-category="Services"><span>🧰</span><b>Services</b></button>
+      </div>
+    </section>
+
+    <section class="section featured-section" id="featured">
+      <div class="section-heading">
+        <div><span class="eyebrow">A FEW IDEAS TO GET YOU STARTED</span><h2>Featured finds</h2></div>
+        <span class="sample-note">Sample listings</span>
+      </div>
+      <div class="product-grid" id="productGrid">
+        <article class="product" data-name="Wireless headphones" data-category="Electronics">
+          <div class="product-image image-blue"><span>🎧</span><small>TECH</small></div>
+          <div class="product-info"><span class="product-category">Electronics</span><h3>Wireless headphones</h3><p class="price">KSh 2,500</p><span class="location">📍 Kenya · Sample listing</span></div>
+        </article>
+        <article class="product" data-name="Everyday backpack" data-category="Fashion">
+          <div class="product-image image-gold"><span>🎒</span><small>STYLE</small></div>
+          <div class="product-info"><span class="product-category">Fashion</span><h3>Everyday backpack</h3><p class="price">KSh 1,800</p><span class="location">📍 Kenya · Sample listing</span></div>
+        </article>
+        <article class="product" data-name="Indoor plant set" data-category="Home">
+          <div class="product-image image-green"><span>🪴</span><small>HOME</small></div>
+          <div class="product-info"><span class="product-category">Home & Living</span><h3>Indoor plant set</h3><p class="price">KSh 950</p><span class="location">📍 Kenya · Sample listing</span></div>
+        </article>
+        <article class="product" data-name="Farm tools starter set" data-category="Agriculture">
+          <div class="product-image image-lilac"><span>🌾</span><small>GROW</small></div>
+          <div class="product-info"><span class="product-category">Agriculture</span><h3>Farm tools starter set</h3><p class="price">KSh 3,200</p><span class="location">📍 Kenya · Sample listing</span></div>
+        </article>
+      </div>
+      <p class="empty-state" id="emptyState" hidden>No sample listings match that search. Try another word or category.</p>
+      <button class="text-button" id="clearFilter" hidden>Clear search and filters</button>
+    </section>
+
+    <section class="seller-banner" id="how-it-works">
+      <div><span class="eyebrow">HAVE SOMETHING TO SELL?</span><h2>Bring your products to the marketplace.</h2><p>GeoMarket Kenya is being built to help buyers discover local sellers and help businesses reach more customers.</p></div>
+      <button class="btn btn-white" data-auth="register">Become a seller <span>→</span></button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark">G</span><span>GeoMarket <b>Kenya</b></span></a>
+    <p>Discover local. Shop with confidence.</p>
+    <div class="footer-bottom"><span>© <span id="year"></span> GeoMarket Kenya</span><span>Prices displayed in Kenyan Shillings (KSh)</span></div>
+  </footer>
+
+  <dialog id="authDialog" class="auth-dialog">
+    <button class="dialog-close" id="closeDialog" aria-label="Close">×</button>
+    <div class="dialog-mark">G</div>
+    <span class="eyebrow">GEOMARKET KENYA</span>
+    <h2 id="dialogTitle">Welcome back</h2>
+    <p id="dialogMessage">Account sign-in will be enabled when secure authentication is connected.</p>
+    <div class="notice">This first version is a public homepage preview. It does not create accounts or collect passwords yet.</div>
+    <button class="btn btn-primary dialog-action" id="dialogOkay">Got it</button>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
