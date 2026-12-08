@@ -4,28 +4,41 @@ document.addEventListener("DOMContentLoaded", function () {
     "#searchInput, #search, input[type='search'], input[placeholder*='Search' i]"
   );
 
-  const products = document.querySelectorAll(".product");
+  const categories = document.querySelectorAll(".category[data-category]");
+  
+  function filterProducts(category = "", query = "") {
+    const products = document.querySelectorAll(".product");
 
-  if (!searchInput) {
-    console.log("GeoMarket: Search box not found");
-    return;
-  }
-
-  searchInput.addEventListener("input", function () {
-    const query = searchInput.value.toLowerCase().trim();
-
-    document.querySelectorAll(".product").forEach(function (product) {
+    products.forEach(function (product) {
       const text = product.textContent.toLowerCase();
       const name = (product.dataset.name || "").toLowerCase();
-      const category = (product.dataset.category || "").toLowerCase();
+      const productCategory = (product.dataset.category || "").toLowerCase();
 
-      const matches =
-        text.includes(query) ||
-        name.includes(query) ||
-        category.includes(query);
+      const matchesCategory =
+        !category || productCategory === category.toLowerCase();
 
-      product.style.display = matches ? "" : "none";
+      const matchesSearch =
+        !query || text.includes(query) || name.includes(query) ||
+        productCategory.includes(query);
+
+      product.style.display =
+        matchesCategory && matchesSearch ? "" : "none";
+    });
+  }
+
+  categories.forEach(function (button) {
+    button.addEventListener("click", function () {
+      const category = button.dataset.category;
+      filterProducts(category, searchInput ? searchInput.value.toLowerCase().trim() : "");
+      categories.forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
     });
   });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      categories.forEach(btn => btn.classList.remove("active"));
+      filterProducts("", searchInput.value.toLowerCase().trim());
+    });
+  }
 });
-        
