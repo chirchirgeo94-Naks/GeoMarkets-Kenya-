@@ -1,26 +1,31 @@
 
-
 document.addEventListener("DOMContentLoaded", function () {
-  const searchInput = document.querySelector("#searchInput, #search, input[type='search']");
+  const searchInput = document.querySelector(
+    "#searchInput, #search, input[type='search'], input[placeholder*='Search' i]"
+  );
+
   const products = document.querySelectorAll(".product");
 
   if (!searchInput) {
-    console.log("Search box not found");
+    console.log("GeoMarket: Search box not found");
     return;
   }
 
   searchInput.addEventListener("input", function () {
     const query = searchInput.value.toLowerCase().trim();
 
-    products.forEach(function (product) {
-      const name = product.dataset.name || product.textContent;
-      const category = product.dataset.category || "";
+    document.querySelectorAll(".product").forEach(function (product) {
+      const text = product.textContent.toLowerCase();
+      const name = (product.dataset.name || "").toLowerCase();
+      const category = (product.dataset.category || "").toLowerCase();
 
       const matches =
-        name.toLowerCase().includes(query) ||
-        category.toLowerCase().includes(query);
+        text.includes(query) ||
+        name.includes(query) ||
+        category.includes(query);
 
       product.style.display = matches ? "" : "none";
     });
   });
 });
+        
