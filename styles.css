@@ -48,3 +48,34 @@
   }
 }
 
+
+/* GeoMarket category button mobile fix */
+#categories {
+  position: relative;
+  z-index: 2;
+}
+
+#categories .category-grid {
+  position: relative;
+  z-index: 3;
+}
+
+#categories .category {
+  position: relative;
+  z-index: 4;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-tap-highlight-color: #dcecff;
+}
+
+#categories .category:active {
+  background: #eaf3ff;
+  border-color: #1764c0;
+}
+
+#categories .category.active {
+  background: #eaf3ff;
+  border-color: #1764c0;
+}
+
