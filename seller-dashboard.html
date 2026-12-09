@@ -1,1 +1,148 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Dashboard | GeoMarket Kenya</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background:#f1f5fb; font-family:Arial,sans-serif; }
+    .dashboard { max-width:1000px; margin:25px auto; padding:20px; }
+    .panel { background:white; padding:20px; margin:15px 0; border-radius:12px; }
+    input,button { width:100%; padding:12px; margin:8px 0; box-sizing:border-box; }
+    input { border:1px solid #ccd5e3; border-radius:7px; }
+    button { background:#1764c0; color:white; border:0; border-radius:7px; font-weight:bold; }
+    .product { padding:12px; border-bottom:1px solid #ddd; }
+    .muted { color:#667085; }
+  </style>
+</head>
+<body>
+  <main class="dashboard">
+    <h1>GeoMarket Kenya</h1>
+    <h2>Seller Dashboard</h2>
+    <p class="muted">Manage your marketplace products.</p>
+
+    <section class="panel">
+      <h3>Seller account</h3>
+      <p id="seller-email">Checking login...</p>
+      <button id="logout">Log out</button>
+    </section>
+
+    <section class="panel">
+      <h3>Add a product</h3>
+      <form id="product-form">
+        <input id="name" placeholder="Product name" required>
+        <input id="price" type="number" min="1" placeholder="Price in KSh" required>
+        <input id="category" placeholder="Category" required>
+        <input id="image" type="url" placeholder="Product image URL">
+        <button type="submit">Add Product</button>
+      </form>
+      <p id="message"></p>
+    </section>
+
+    <section class="panel">
+      <h3>My products</h3>
+      <div id="products">Loading products...</div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { createClient } from
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+    const SUPABASE_URL = "https://mudphotazcvjwumgbway.supabase.co";
+    const SUPABASE_ANON_KEY =sb_publishable_c-lHSBdFLg7EhiTRBBXh6A_rf1mJtff
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const message = document.getElementById("message");
+    const productsDiv = document.getElementById("products");
+
+    let currentUser;
+
+    async function start() {
+      const { data: { user }, error } = await supabase.auth.getUser();
+
+      if (error || !user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUser = user;
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("account_type")
+        .eq("id", user.id)
+        .single();
+
+      if (profileError || profile?.account_type !== "seller") {
+        document.querySelector(".dashboard").innerHTML =
+          "<h2>Seller access required</h2><p>Only approved seller accounts can use this page.</p>";
+        return;
+      }
+
+      document.getElementById("seller-email").textContent = user.email;
+      loadProducts();
+    }
+
+    async function loadProducts() {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("seller_id", currentUser.id);
+
+      if (error) {
+        productsDiv.textContent = "Could not load products: " + error.message;
+        return;
+      }
+
+      productsDiv.innerHTML = "";
+
+      if (!data.length) {
+        productsDiv.textContent = "You have not added any products yet.";
+        return;
+      }
+
+      data.forEach(product => {
+        const item = document.createElement("div");
+        item.className = "product";
+        item.textContent = product.name + " — KSh " + product.price;
+        productsDiv.appendChild(item);
+      });
+    }
+
+    document.getElementById("product-form").addEventListener("submit",
+      async event => {
+        event.preventDefault();
+
+        const { error } = await supabase.from("products").insert({
+          seller_id: currentUser.id,
+          name: document.getElementById("name").value,
+          price: Number(document.getElementById("price").value),
+          category: document.getElementById("category").value,
+          image_url: document.getElementById("image").value || null
+        });
+
+        if (error) {
+          message.textContent = error.message;
+          return;
+        }
+
+        message.textContent = "Product added successfully!";
+        event.target.reset();
+        loadProducts();
+      }
+    );
+
+    document.getElementById("logout").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      window.location.href = "login.html";
+    });
+
+    start();
+  </script>
+</body>
+</html>
+
