@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lan juug="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -108,7 +108,7 @@
       data.forEach(product => {
         const item = document.createElement("div");
         item.className = "product";
-        item.textContent = product.name + " — KSh " + product.price;
+        item.textContent = product.title + " — KSh " + product.price;
         productsDiv.appendChild(item);
       });
     }
@@ -117,13 +117,16 @@
       async event => {
         event.preventDefault();
 
-        const { error } = await supabase.from("products").insert({
-          seller_id: currentUser.id,
-          name: document.getElementById("name").value,
-          price: Number(document.getElementById("price").value),
-          category: document.getElementById("category").value,
-          image_url: document.getElementById("image").value || null
-        });
+      const { error } = await supabase.from("products").insert({
+  seller_id: currentUser.id,
+  title: document.getElementById("name").value,
+  description: "",
+  price: Number(document.getElementById("price").value),
+  category: document.getElementById("category").value,
+  location: "Kenya",
+  image_url: document.getElementById("image").value || null,
+  status: "active"
+});
 
         if (error) {
           message.textContent = error.message;
