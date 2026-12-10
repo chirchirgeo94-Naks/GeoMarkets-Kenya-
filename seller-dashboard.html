@@ -77,15 +77,23 @@
         .eq("id", user.id)
         .single();
 
-      if (profileError || profile?.account_type !== "seller") {
-        document.querySelector(".dashboard").innerHTML =
-          "<h2>Seller access required</h2><p>Only approved seller accounts can use this page.</p>";
-        return;
-      }
+    
+if (profileError) {
+  document.querySelector(".dashboard").innerHTML =
+    "<h2>Profile error</h2><p>" + profileError.message + "</p>";
+  return;
+}
 
-      document.getElementById("seller-email").textContent = user.email;
-      loadProducts();
-    }
+if (!profile || profile.account_type !== "seller") {
+  document.querySelector(".dashboard").innerHTML =
+    "<h2>Seller access required</h2><p>Account type: " +
+    (profile?.account_type || "Profile not found") + "</p>";
+  return;
+}
+
+document.getElementById("seller-email").textContent = user.email;
+loadProducts();
+
 
     async function loadProducts() {
       const { data, error } = await supabase
