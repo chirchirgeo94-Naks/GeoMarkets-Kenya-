@@ -96,7 +96,7 @@ try {
 
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
-          .select("account_type")
+          .select("id, account_type")
           .eq("id", data.user.id)
           .single();
 
