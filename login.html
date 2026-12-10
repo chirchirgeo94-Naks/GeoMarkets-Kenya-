@@ -100,6 +100,11 @@ try {
           .eq("id", data.user.id)
 .maybeSingle();
 console.log("PROFILE DATA:", profile);
+        alert(JSON.stringify({
+  userId: data.user.id,
+  profile: profile,
+  error: profileError?.message
+}));
 console.log("PROFILE ERROR:", profileError);
 console.log("LOGIN USER ID:", data.user.id); 
 
