@@ -72,10 +72,22 @@
 
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
+let data, error;
 
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email, password
-        });
+try {
+  const result = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  data = result.data;
+  error = result.error;
+
+} catch (err) {
+  message.textContent = "Login connection error: " + err.message;
+  return;
+}
+    
 
         if (error) {
           message.textContent = error.message;
