@@ -1,1 +1,78 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Registration | GeoMarket Kenya</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main style="max-width:450px;margin:40px auto;padding:25px;background:white;border-radius:12px;">
+    <h1>GeoMarket Kenya</h1>
+    <h2>Seller Registration</h2>
+
+    <form id="register-form">
+      <input id="fullname" placeholder="Full name" required style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+      <input id="email" type="email" placeholder="Email address" required style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+      <input id="password" type="password" minlength="6" placeholder="Password (minimum 6 characters)" required style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+      <button type="submit" style="width:100%;padding:13px;background:#1764c0;color:white;border:0;border-radius:7px;">Register as Seller</button>
+    </form>
+
+    <p id="message"></p>
+    <p>Already registered? <a href="login.html">Log in</a></p>
+  </main>
+
+  <script type="module">
+    import { createClient } from
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+    const SUPABASE_URL =
+      "https://mudphotazcvjwumgbway.supabase.co";
+
+    const SUPABASE_ANON_KEY =
+      "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+
+    const supabase = createClient(
+      SUPABASE_URL, SUPABASE_ANON_KEY
+    );
+
+    const form = document.getElementById("register-form");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Creating account...";
+
+      const fullName = document.getElementById("fullname").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+            account_type: "seller"
+          }
+        }
+      });
+
+      if (error) {
+        message.textContent = error.message;
+        return;
+      }
+
+      message.textContent = data.session
+        ? "Account created! Please continue to your dashboard."
+        : "Registration successful! Check your email to confirm your account.";
+      
+      if (data.session) {
+        window.location.href = "seller-dashboard.html";
+      }
+    });
+  </script>
+</body>
+</html>
+
