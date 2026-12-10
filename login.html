@@ -99,6 +99,9 @@ try {
           .select("id, account_type")
           .eq("id", data.user.id)
 .maybeSingle();
+console.log("PROFILE DATA:", profile);
+console.log("PROFILE ERROR:", profileError);
+console.log("LOGIN USER ID:", data.user.id); 
 
         if (profileError) {
   message.textContent = "Profile error: " + profileError.message;
