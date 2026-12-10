@@ -98,7 +98,7 @@ try {
           .from("profiles")
           .select("id, account_type")
           .eq("id", data.user.id)
-          .single();
+.maybeSingle();
 
         if (profileError) {
   message.textContent = "Profile error: " + profileError.message;
