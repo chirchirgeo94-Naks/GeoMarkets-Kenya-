@@ -88,11 +88,17 @@
           .eq("id", data.user.id)
           .single();
 
-        if (profileError || profile?.account_type !== "seller") {
-          await supabase.auth.signOut();
-          message.textContent = "Seller account not found or not approved.";
-          return;
-        }
+        if (profileError) {
+  message.textContent = "Profile error: " + profileError.message;
+  return;
+}
+
+if (!profile || profile.account_type !== "seller") {
+  message.textContent =
+    "Profile found, but account type is: " +
+    (profile?.account_type || "missing");
+  return;
+}
 
         window.location.href = "seller-dashboard.html";
       });
