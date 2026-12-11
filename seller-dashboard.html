@@ -140,7 +140,7 @@ document.getElementById("product-form").addEventListener(
     const { error } = await supabase.from("products").insert({
       seller_id: currentUser.id,
       title: document.getElementById("name").value,
-      description: "",
+      description: document.getElementById("description").value,
       price: Number(document.getElementById("price").value),
       category: document.getElementById("category").value,
       location: "Kenya",
