@@ -89,25 +89,21 @@ try {
 }
     
 
-        if (error) {
-          message.textContent = error.message;
-          return;
-        }
+if (error) {
+  message.textContent = error.message;
+  return;
+}
 
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("id, account_type")
-          .eq("id", data.user.id)
-.maybeSingle();
+const { data: profile, error: profileError } = await supabase
+  .from("profiles")
+  .select("id, account_type")
+  .eq("id", data.user.id)
+  .maybeSingle();
+
 console.log("PROFILE DATA:", profile);
-        alert(JSON.stringify({
-  userId: data.user.id,
-  profile: profile,
-  error: profileError?.message
-}));
 console.log("PROFILE ERROR:", profileError);
-console.log("LOGIN USER ID:", data.user.id);
-        if (profileError) {
+
+if (profileError) {
   message.textContent = "Profile error: " + profileError.message;
   return;
 }
@@ -124,19 +120,7 @@ if (profile.account_type !== "seller") {
 
 window.location.href = "seller-dashboard.html";
 
-        if (profileError) {
-  message.textContent = "Profile error: " + profileError.message;
-  return;
-}
-
-if (!profile || profile.account_type !== "seller") {
-  message.textContent =
-    "Profile found, but account type is: " +
-    (profile?.account_type || "missing");
-  return;
-}
-
-        window.location.href = "seller-dashboard.html";
+        
       });
   </script>
 </body>
