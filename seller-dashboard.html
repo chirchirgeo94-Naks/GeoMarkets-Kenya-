@@ -61,98 +61,114 @@
 
     let currentUser;
 
-    async function start() {
-      const { data: { user }, error } = await supabase.auth.getUser();
-
-      if (error || !user) {
-        window.location.href = "login.html";
-        return;
-      }
-
-      currentUser = user;
-
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("account_type")
-        .eq("id", user.id)
-        .single();
-
     
-if (profileError) {
-  document.querySelector(".dashboard").innerHTML =
-    "<h2>Profile error</h2><p>" + profileError.message + "</p>";
-  return;
+async function loadProducts() {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("seller_id", currentUser.id);
+
+  if (error) {
+    productsDiv.textContent =
+      "Could not load products: " + error.message;
+    return;
+  }
+
+  productsDiv.innerHTML = "";
+
+  if (!data || !data.length) {
+    productsDiv.textContent =
+      "You have not added any products yet.";
+    return;
+  }
+
+  data.forEach(product => {
+    const item = document.createElement("div");
+    item.className = "product";
+    item.textContent =
+      product.title + " — KSh " + product.price;
+    productsDiv.appendChild(item);
+  });
 }
 
-if (!profile || profile.account_type !== "seller") {
-  document.querySelector(".dashboard").innerHTML =
-    "<h2>Seller access required</h2><p>Account type: " +
-    (profile?.account_type || "Profile not found") + "</p>";
-  return;
+async function start() {
+  productsDiv.textContent = "Loading products...";
+
+  const { data: { user }, error } =
+    await supabase.auth.getUser();
+
+  if (error || !user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  currentUser = user;
+
+  const { data: profile, error: profileError } =
+    await supabase
+      .from("profiles")
+      .select("account_type")
+      .eq("id", user.id)
+      .maybeSingle();
+
+  if (profileError) {
+    document.querySelector(".dashboard").innerHTML =
+      "<h2>Profile error</h2><p>" +
+      profileError.message + "</p>";
+    return;
+  }
+
+  if (!profile || profile.account_type !== "seller") {
+    document.querySelector(".dashboard").innerHTML =
+      "<h2>Seller access required</h2><p>Account type: " +
+      (profile?.account_type || "Profile not found") +
+      "</p>";
+    return;
+  }
+
+  document.getElementById("seller-email").textContent =
+    user.email;
+
+  await loadProducts();
 }
 
-document.getElementById("seller-email").textContent = user.email;
-loadProducts();
+document.getElementById("product-form").addEventListener(
+  "submit",
+  async event => {
+    event.preventDefault();
 
-
-    async function loadProducts() {
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .eq("seller_id", currentUser.id);
-
-      if (error) {
-        productsDiv.textContent = "Could not load products: " + error.message;
-        return;
-      }
-
-      productsDiv.innerHTML = "";
-
-      if (!data.length) {
-        productsDiv.textContent = "You have not added any products yet.";
-        return;
-      }
-
-      data.forEach(product => {
-        const item = document.createElement("div");
-        item.className = "product";
-        item.textContent = product.title + " — KSh " + product.price;
-        productsDiv.appendChild(item);
-      });
-    }
-
-    document.getElementById("product-form").addEventListener("submit",
-      async event => {
-        event.preventDefault();
-
-      const { error } = await supabase.from("products").insert({
-  seller_id: currentUser.id,
-  title: document.getElementById("name").value,
-  description: "",
-  price: Number(document.getElementById("price").value),
-  category: document.getElementById("category").value,
-  location: "Kenya",
-  image_url: document.getElementById("image").value || null,
-  status: "active"
-});
-
-        if (error) {
-          message.textContent = error.message;
-          return;
-        }
-
-        message.textContent = "Product added successfully!";
-        event.target.reset();
-        loadProducts();
-      }
-    );
-
-    document.getElementById("logout").addEventListener("click", async () => {
-      await supabase.auth.signOut();
-      window.location.href = "login.html";
+    const { error } = await supabase.from("products").insert({
+      seller_id: currentUser.id,
+      title: document.getElementById("name").value,
+      description: "",
+      price: Number(document.getElementById("price").value),
+      category: document.getElementById("category").value,
+      location: "Kenya",
+      image_url: document.getElementById("image").value || null,
+      status: "active"
     });
 
-    start();
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    message.textContent = "Product added successfully!";
+    event.target.reset();
+    await loadProducts();
+  }
+);
+
+document.getElementById("logout").addEventListener(
+  "click",
+  async () => {
+    await supabase.auth.signOut();
+    window.location.href = "login.html";
+  }
+);
+
+start();
+
   </script>
 </body>
 </html>
