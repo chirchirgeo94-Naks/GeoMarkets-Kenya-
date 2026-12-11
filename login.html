@@ -106,7 +106,23 @@ console.log("PROFILE DATA:", profile);
   error: profileError?.message
 }));
 console.log("PROFILE ERROR:", profileError);
-console.log("LOGIN USER ID:", data.user.id); 
+console.log("LOGIN USER ID:", data.user.id);
+        if (profileError) {
+  message.textContent = "Profile error: " + profileError.message;
+  return;
+}
+
+if (!profile) {
+  message.textContent = "Profile not found.";
+  return;
+}
+
+if (profile.account_type !== "seller") {
+  message.textContent = "Seller account required.";
+  return;
+}
+
+window.location.href = "seller-dashboard.html";
 
         if (profileError) {
   message.textContent = "Profile error: " + profileError.message;
