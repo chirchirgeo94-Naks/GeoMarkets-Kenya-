@@ -35,7 +35,15 @@
         <input id="name" placeholder="Product name" required>
         <input id="price" type="number" min="1" placeholder="Price in KSh" required>
         <input id="category" placeholder="Category" required>
-        <input id="image" type="url" placeholder="Product image URL">
+
+<textarea
+  id="description"
+  placeholder="Product description"
+  rows="4"
+  style="width:100%; padding:12px; box-sizing:border-box; margin:8px 0;">
+</textarea>
+
+<input id="image" type="url" placeholder="Product image URL">
         <button type="submit">Add Product</button>
       </form>
       <p id="message"></p>
