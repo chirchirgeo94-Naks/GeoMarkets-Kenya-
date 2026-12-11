@@ -49,80 +49,86 @@
     <p>New seller? <a href="seller-register.html">Register here</a></p>
   </main>
 
-  <script type="module">
-    import { createClient } from
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
 
-    const SUPABASE_URL =
-      "https://mudphotazcvjwumgbway.supabase.co";
+<script type="module">
+  import { createClient } from
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
 
-    const SUPABASE_ANON_KEY =
-      "sb_publishable_c-lHSBdFLg7EhiTRBBXh6A_rf1mJtff";
+  const SUPABASE_URL =
+    "https://mudphotazcvjwumgbway.supabase.co";
 
-    const supabase = createClient(
-      SUPABASE_URL, SUPABASE_ANON_KEY
-    );
+  const SUPABASE_ANON_KEY =
+    "sb_publishable_c-lHSBdFLg7EhiTRBBXh6A_rf1mJtff";
 
-    document.getElementById("login-form")
-      .addEventListener("submit", async (event) => {
-        event.preventDefault();
+  const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
 
-        const message = document.getElementById("message");
-        message.textContent = "Checking login...";
+  const form = document.getElementById("login-form");
+  const message = document.getElementById("message");
+  const button = form.querySelector("button");
 
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-let data, error;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-try {
-  const result = await supabase.auth.signInWithPassword({
-    email,
-    password
+    button.disabled = true;
+    message.textContent = "Checking login...";
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    try {
+      // Step 1: Authenticate seller
+      const { data, error } =
+        await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      if (!data.user) {
+        throw new Error("Login succeeded but no user was returned.");
+      }
+
+      message.textContent = "Checking seller profile...";
+
+      // Step 2: Retrieve seller profile
+      const { data: profile, error: profileError } =
+        await supabase
+          .from("profiles")
+          .select("id, account_type")
+          .eq("id", data.user.id)
+          .maybeSingle();
+
+      if (profileError) throw profileError;
+
+      if (!profile) {
+        throw new Error("Seller profile not found.");
+      }
+
+      // Step 3: Verify seller account
+      if (profile.account_type !== "seller") {
+        throw new Error("This account is not registered as a seller.");
+      }
+
+      message.textContent = "Login successful! Opening dashboard...";
+
+      // Step 4: Open seller dashboard
+      window.location.href = "./seller-dashboard.html";
+
+    } catch (err) {
+      console.error("SELLER LOGIN ERROR:", err);
+
+      message.textContent =
+        "Login failed: " + (err.message || "Unknown error");
+
+      button.disabled = false;
+    }
   });
-
-  data = result.data;
-  error = result.error;
-
-} catch (err) {
-  message.textContent = "Login connection error: " + err.message;
-  return;
-}
-    
-
-if (error) {
-  message.textContent = error.message;
-  return;
-}
-
-const { data: profile, error: profileError } = await supabase
-  .from("profiles")
-  .select("id, account_type")
-  .eq("id", data.user.id)
-  .maybeSingle();
-
-console.log("PROFILE DATA:", profile);
-console.log("PROFILE ERROR:", profileError);
-
-if (profileError) {
-  message.textContent = "Profile error: " + profileError.message;
-  return;
-}
-
-if (!profile) {
-  message.textContent = "Profile not found.";
-  return;
-}
-
-if (profile.account_type !== "seller") {
-  message.textContent = "Seller account required.";
-  return;
-}
-
-window.location.href = "seller-dashboard.html";
-
-        
-      });
-  </script>
+</script>
+  
 </body>
 </html>
 
