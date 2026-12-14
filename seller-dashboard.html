@@ -94,7 +94,7 @@ async function loadProducts() {
 
     const price = document.createElement("p");
     price.textContent = "Price: KSh " +
-      Number(product.price_ksh).toLocaleString("en-KE");
+      Number(product.price).toLocaleString("en-KE");
 
     const description = document.createElement("p");
     description.textContent = product.description || "";
@@ -164,7 +164,7 @@ document.getElementById("product-form").addEventListener(
       seller_id: currentUser.id,
       title: document.getElementById("name").value.trim(),
       description: document.getElementById("description").value.trim(),
-      price_ksh: Number(document.getElementById("price").value),
+      price: Number(document.getElementById("price").value),
       category: document.getElementById("category").value.trim(),
       location: document.getElementById("location").value.trim(),
       image_url: document.getElementById("image").value.trim() || null,
