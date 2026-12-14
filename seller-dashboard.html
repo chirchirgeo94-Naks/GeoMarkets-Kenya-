@@ -166,7 +166,7 @@ document.getElementById("product-form").addEventListener(
       description: document.getElementById("description").value.trim(),
       price_ksh: Number(document.getElementById("price").value),
       category: document.getElementById("category").value.trim(),
-      location: "Kenya",
+      location: document.getElementById("location").value.trim(),
       image_url: document.getElementById("image").value.trim() || null,
       status: "active"
     });
