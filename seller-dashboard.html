@@ -355,6 +355,19 @@ if (
 }
 
 console.log("Seller session verified.");
+        console.log("Upload path:", filePath);
+console.log(
+  "JWT role:",
+  JSON.parse(
+    atob(sessionData.session.access_token.split(".")[1])
+  ).role
+);
+console.log(
+  "JWT user ID:",
+  JSON.parse(
+    atob(sessionData.session.access_token.split(".")[1])
+  ).sub
+);
 console.log("Current session:", sessionData.session);
 console.log("Current user ID:", currentUser.id);
 console.log(
