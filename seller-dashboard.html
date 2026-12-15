@@ -340,7 +340,15 @@ document.getElementById("product-form").addEventListener(
           `${currentUser.id}/${Date.now()}.${fileExt}`;
 
         button.textContent = "Uploading photo...";
+const { data: sessionData } =
+  await supabase.auth.getSession();
 
+console.log("Current session:", sessionData.session);
+console.log("Current user ID:", currentUser.id);
+console.log(
+  "Session user ID:",
+  sessionData.session?.user?.id
+);
         const { error: uploadError } =
           await supabase.storage
             .from("product-images")
