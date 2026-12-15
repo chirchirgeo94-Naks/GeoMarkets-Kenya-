@@ -340,9 +340,21 @@ document.getElementById("product-form").addEventListener(
           `${currentUser.id}/${Date.now()}.${fileExt}`;
 
         button.textContent = "Uploading photo...";
-const { data: sessionData } =
+
+const { data: sessionData, error: sessionError } =
   await supabase.auth.getSession();
 
+if (
+  sessionError ||
+  !sessionData.session ||
+  sessionData.session.user.id !== currentUser.id
+) {
+  throw new Error(
+    "Authentication problem. Please log out and log in again."
+  );
+}
+
+console.log("Seller session verified.");
 console.log("Current session:", sessionData.session);
 console.log("Current user ID:", currentUser.id);
 console.log(
