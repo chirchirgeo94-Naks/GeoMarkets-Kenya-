@@ -4,7 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Seller Dashboard | GeoMarket Kenya</title>
+
   <link rel="stylesheet" href="styles.css">
 
   <style>
@@ -71,6 +73,7 @@
 
     #message {
       font-weight: bold;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
@@ -81,21 +84,32 @@
 
   <h1>GeoMarket Kenya</h1>
   <h2>Seller Dashboard</h2>
-  <p class="muted">Manage your marketplace products.</p>
+
+  <p class="muted">
+    Manage your marketplace products.
+  </p>
 
   <section class="panel">
+
     <h3>Seller account</h3>
+
     <p id="seller-email">Checking login...</p>
-    <button id="logout">Log out</button>
+
+    <button id="logout" type="button">
+      Log out
+    </button>
+
   </section>
 
   <section class="panel">
+
     <h3>Add a product</h3>
 
     <form id="product-form">
 
       <input
         id="name"
+        type="text"
         placeholder="Product name"
         required
       >
@@ -110,12 +124,14 @@
 
       <input
         id="category"
+        type="text"
         placeholder="Category"
         required
       >
 
       <input
         id="location"
+        type="text"
         placeholder="Seller location (e.g. Iten, Kenya)"
         required
       >
@@ -128,7 +144,7 @@
       ></textarea>
 
       <label for="image">
-        **Upload product photo**
+        <strong>Upload product photo</strong>
       </label>
 
       <input
@@ -138,19 +154,28 @@
       >
 
       <p class="muted">
-        Select a photo from your phone. Maximum size: 5 MB.
+        Select a photo from your phone.
+        Maximum size: 5 MB.
       </p>
 
-      <button type="submit">Add Product</button>
+      <button type="submit">
+        Add Product
+      </button>
 
     </form>
 
     <p id="message"></p>
+
   </section>
 
   <section class="panel">
+
     <h3>My products</h3>
-    <div id="products">Loading products...</div>
+
+    <div id="products">
+      Loading products...
+    </div>
+
   </section>
 
 </main>
@@ -159,6 +184,9 @@
 
 import { createClient } from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+
+// SUPABASE CONNECTION
 
 const SUPABASE_URL =
 "https://mudphotazcvjwumgbway.supabase.co";
@@ -171,8 +199,16 @@ const supabase = createClient(
   SUPABASE_ANON_KEY
 );
 
+
+// PAGE ELEMENTS
+
 const message = document.getElementById("message");
-const productsDiv = document.getElementById("products");
+
+const productsDiv =
+document.getElementById("products");
+
+const sellerEmail =
+document.getElementById("seller-email");
 
 let currentUser = null;
 
@@ -185,42 +221,56 @@ async function loadProducts() {
     .from("products")
     .select("*")
     .eq("seller_id", currentUser.id)
-    .order("created_at", { ascending: false });
+    .order("created_at", {
+      ascending: false
+    });
 
   if (error) {
+
     productsDiv.textContent =
       "Could not load products: " + error.message;
+
     return;
   }
 
   productsDiv.innerHTML = "";
 
   if (!data || data.length === 0) {
+
     productsDiv.textContent =
       "You have not added any products yet.";
+
     return;
   }
 
   data.forEach(product => {
 
     const item = document.createElement("div");
+
     item.className = "product";
 
     const name = document.createElement("h3");
+
     name.textContent = product.title;
 
     const price = document.createElement("p");
-    price.textContent = "Price: KSh " +
+
+    price.textContent =
+      "Price: KSh " +
       Number(product.price_ksh).toLocaleString("en-KE");
 
     const description = document.createElement("p");
-    description.textContent = product.description || "";
+
+    description.textContent =
+      product.description || "";
 
     const category = document.createElement("p");
+
     category.textContent =
       "Category: " + (product.category || "");
 
     const location = document.createElement("p");
+
     location.textContent =
       "Location: " + (product.location || "Kenya");
 
@@ -237,7 +287,9 @@ async function loadProducts() {
       const image = document.createElement("img");
 
       image.src = product.image_url;
+
       image.alt = product.title;
+
       image.loading = "lazy";
 
       item.appendChild(image);
@@ -258,7 +310,9 @@ async function start() {
     await supabase.auth.getUser();
 
   if (error || !user) {
+
     window.location.href = "login.html";
+
     return;
   }
 
@@ -272,19 +326,22 @@ async function start() {
       .maybeSingle();
 
   if (profileError) {
+
     document.querySelector(".dashboard").textContent =
       "Profile error: " + profileError.message;
+
     return;
   }
 
   if (!profile || profile.account_type !== "seller") {
+
     document.querySelector(".dashboard").textContent =
       "Seller access required.";
+
     return;
   }
 
-  document.getElementById("seller-email").textContent =
-    user.email;
+  sellerEmail.textContent = user.email;
 
   await loadProducts();
 
@@ -294,12 +351,16 @@ async function start() {
 // ADD PRODUCT AND UPLOAD PHOTO
 
 document.getElementById("product-form").addEventListener(
-  "submit", async event => {
+  "submit",
+  async event => {
 
     event.preventDefault();
 
     if (!currentUser) {
-      message.textContent = "Please log in first.";
+
+      message.textContent =
+        "Please log in first.";
+
       return;
     }
 
@@ -312,22 +373,29 @@ document.getElementById("product-form").addEventListener(
       document.getElementById("image").files[0];
 
     button.disabled = true;
+
     button.textContent = "Adding product...";
+
     message.textContent = "";
 
     try {
 
       let imageUrl = null;
 
-      // CHECK AND UPLOAD PHOTO
+
+      // UPLOAD PRODUCT PHOTO
 
       if (imageFile) {
 
         if (!imageFile.type.startsWith("image/")) {
-          throw new Error("Please select a valid image.");
+
+          throw new Error(
+            "Please select a valid image."
+          );
         }
 
         if (imageFile.size > 5 * 1024 * 1024) {
+
           throw new Error(
             "Image must be smaller than 5 MB."
           );
@@ -339,42 +407,41 @@ document.getElementById("product-form").addEventListener(
         const filePath =
           `${currentUser.id}/${Date.now()}.${fileExt}`;
 
+        button.textContent = "Checking session...";
+
+
+        // VERIFY AUTHENTICATED SESSION
+
+        const {
+          data: sessionData,
+          error: sessionError
+        } = await supabase.auth.getSession();
+
+        if (
+          sessionError ||
+          !sessionData.session ||
+          sessionData.session.user.id !== currentUser.id
+        ) {
+
+          throw new Error(
+            "Authentication problem. Please log out and log in again."
+          );
+        }
+
+
+        // READ SAFE JWT DIAGNOSTICS
+
+        const jwtPayload = JSON.parse(
+          atob(
+            sessionData.session.access_token.split(".")[1]
+          )
+        );
+
+
+        // UPLOAD TO SUPABASE STORAGE
+
         button.textContent = "Uploading photo...";
 
-const { data: sessionData, error: sessionError } =
-  await supabase.auth.getSession();
-
-if (
-  sessionError ||
-  !sessionData.session ||
-  sessionData.session.user.id !== currentUser.id
-) {
-  throw new Error(
-    "Authentication problem. Please log out and log in again."
-  );
-}
-
-message.textContent =
-  "Session verified. Seller ID: " + currentUser.id;
-        console.log("Upload path:", filePath);
-console.log(
-  "JWT role:",
-  JSON.parse(
-    atob(sessionData.session.access_token.split(".")[1])
-  ).role
-);
-console.log(
-  "JWT user ID:",
-  JSON.parse(
-    atob(sessionData.session.access_token.split(".")[1])
-  ).sub
-);
-
-console.log("Current user ID:", currentUser.id);
-console.log(
-  "Session user ID:",
-  sessionData.session?.user?.id
-);
         const { error: uploadError } =
           await supabase.storage
             .from("product-images")
@@ -383,10 +450,20 @@ console.log(
             });
 
         if (uploadError) {
+
           throw new Error(
-            "Photo upload failed: " + uploadError.message
+            "Photo upload failed: " +
+            uploadError.message +
+            " | Role: " + jwtPayload.role +
+            " | User match: " +
+            (jwtPayload.sub === currentUser.id) +
+            " | Folder match: " +
+            (filePath.split("/")[0] === jwtPayload.sub)
           );
         }
+
+
+        // GET PUBLIC PHOTO URL
 
         const { data: publicUrlData } =
           supabase.storage
@@ -403,34 +480,42 @@ console.log(
       button.textContent = "Saving product...";
 
       const { error } =
-        await supabase.from("products").insert({
+        await supabase
+          .from("products")
+          .insert({
 
-          seller_id: currentUser.id,
+            seller_id: currentUser.id,
 
-          title:
-            document.getElementById("name").value.trim(),
+            title:
+              document.getElementById("name").value.trim(),
 
-          description:
-            document.getElementById("description").value.trim(),
+            description:
+              document.getElementById("description").value.trim(),
 
-          price_ksh:
-            Number(document.getElementById("price").value),
+            price_ksh:
+              Number(
+                document.getElementById("price").value
+              ),
 
-          category:
-            document.getElementById("category").value.trim(),
+            category:
+              document.getElementById("category").value.trim(),
 
-          location:
-            document.getElementById("location").value.trim(),
+            location:
+              document.getElementById("location").value.trim(),
 
-          image_url: imageUrl,
+            image_url: imageUrl,
 
-          status: "active"
+            status: "active"
 
-        });
+          });
 
       if (error) {
+
         throw new Error(error.message);
       }
+
+
+      // SUCCESS
 
       message.textContent =
         "Product added successfully!";
@@ -441,11 +526,13 @@ console.log(
 
     } catch (error) {
 
-      message.textContent = error.message;
+      message.textContent =
+        error.message || "Something went wrong.";
 
     } finally {
 
       button.disabled = false;
+
       button.textContent = "Add Product";
 
     }
@@ -457,7 +544,8 @@ console.log(
 // LOG OUT
 
 document.getElementById("logout").addEventListener(
-  "click", async () => {
+  "click",
+  async () => {
 
     await supabase.auth.signOut();
 
