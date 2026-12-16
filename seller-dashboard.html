@@ -442,12 +442,17 @@ document.getElementById("product-form").addEventListener(
 
         button.textContent = "Uploading photo...";
 
-        const { error: uploadError } =
-          await supabase.storage
-            .from("product-images")
-            .upload(filePath, imageFile, {
-              contentType: imageFile.type
-            });
+        const { data: uploadData, error: uploadError } =
+  await supabase.storage
+    .from("product-images")
+    .upload(filePath, imageFile, {
+      cacheControl: "3600",
+      contentType: imageFile.type,
+      upsert: false
+    });
+
+console.log("Upload result:", uploadData);
+console.log("Upload error:", uploadError);
 
         if (uploadError) {
 
