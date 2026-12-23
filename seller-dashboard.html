@@ -4,509 +4,552 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Seller Dashboard | GeoMarket Kenya</title>
 
-  <link rel="stylesheet" href="styles.css">
-
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
+      margin: 0;
       background: #f1f5fb;
+      color: #172033;
       font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #1456a0;
+      color: white;
+      padding: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 23px;
+    }
+
+    header p {
       margin: 0;
     }
 
-    .dashboard {
-      max-width: 1000px;
-      margin: 25px auto;
-      padding: 20px;
+    .container {
+      width: 100%;
+      max-width: 850px;
+      margin: 20px auto;
+      padding: 0 14px;
     }
 
     .panel {
       background: white;
       padding: 20px;
-      margin: 15px 0;
+      margin-bottom: 18px;
       border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      box-shadow: 0 3px 14px rgba(0,0,0,.05);
     }
 
-    input, button, textarea {
+    h2 {
+      color: #1456a0;
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      font-weight: bold;
+    }
+
+    input, textarea, select {
       width: 100%;
       padding: 12px;
-      margin: 8px 0;
-      box-sizing: border-box;
+      border: 1px solid #ccd5e1;
+      border-radius: 8px;
+      font-size: 16px;
+      background: white;
     }
 
-    input, textarea {
-      border: 1px solid #ccd5e3;
-      border-radius: 7px;
+    textarea {
+      min-height: 100px;
+      resize: vertical;
     }
 
     button {
-      background: #1764c0;
+      border: none;
+      border-radius: 8px;
+      padding: 13px 17px;
+      background: #1456a0;
       color: white;
-      border: 0;
-      border-radius: 7px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
     }
 
     button:disabled {
-      opacity: 0.6;
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .logout {
+      background: #b42318;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .product {
-      padding: 15px;
-      border-bottom: 1px solid #ddd;
+      border: 1px solid #e1e7ef;
+      padding: 14px;
+      border-radius: 9px;
+      margin-top: 14px;
     }
 
     .product img {
       max-width: 100%;
-      width: 220px;
-      height: auto;
+      max-height: 200px;
+      object-fit: contain;
       display: block;
-      margin-top: 10px;
-      border-radius: 8px;
+      margin-bottom: 10px;
     }
 
     .muted {
       color: #667085;
+      font-size: 14px;
     }
 
-    #message {
-      font-weight: bold;
+    #statusMessage {
+      margin-top: 12px;
+      font-size: 14px;
       overflow-wrap: anywhere;
+    }
+
+    .back {
+      text-align: center;
+      margin: 20px;
+    }
+
+    .back a {
+      color: #1456a0;
     }
   </style>
 </head>
 
 <body>
 
-<main class="dashboard">
-
+<header>
   <h1>GeoMarket Kenya</h1>
-  <h2>Seller Dashboard</h2>
+  <p>Manage your marketplace products.</p>
+</header>
 
-  <p class="muted">
-    Manage your marketplace products.
-  </p>
+<main class="container">
 
   <section class="panel">
+    <div class="topline">
+      <div>
+        <h2>Seller account</h2>
+        <div id="accountStatus">Checking login...</div>
+      </div>
 
-    <h3>Seller account</h3>
+      <button class="logout" id="logoutButton" type="button">
+        Log out
+      </button>
+    </div>
 
-    <p id="seller-email">Checking login...</p>
-
-    <button id="logout" type="button">
-      Log out
-    </button>
-
+    <div id="statusMessage" role="status"></div>
   </section>
 
   <section class="panel">
+    <h2>Add a product</h2>
 
-    <h3>Add a product</h3>
+    <form id="productForm">
 
-    <form id="product-form">
-
+      <label for="title">Product name</label>
       <input
-        id="name"
+        id="title"
         type="text"
-        placeholder="Product name"
+        maxlength="150"
         required
       >
 
+      <label for="price">Price in KSh</label>
       <input
         id="price"
         type="number"
         min="1"
-        placeholder="Price in KSh"
+        step="1"
         required
       >
 
-      <input
-        id="category"
-        type="text"
-        placeholder="Category"
-        required
-      >
+      <label for="category">Category</label>
+      <select id="category" required>
+        <option value="">Choose a category</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Home & Living">Home & Living</option>
+        <option value="Agriculture">Agriculture</option>
+        <option value="Vehicles">Vehicles</option>
+        <option value="Services">Services</option>
+      </select>
 
+      <label for="location">Seller location</label>
       <input
         id="location"
         type="text"
-        placeholder="Seller location (e.g. Iten, Kenya)"
+        placeholder="e.g. Iten, Kenya"
         required
       >
 
+      <label for="description">Product description</label>
       <textarea
         id="description"
-        placeholder="Product description"
-        rows="4"
-        required
+        placeholder="Describe your product"
       ></textarea>
 
-      <label for="image">
-        <strong>Upload product photo</strong>
-      </label>
-
+      <label for="image">Product photo (optional)</label>
       <input
         id="image"
         type="file"
         accept="image/*"
       >
 
-      <p class="muted">
-        Select a photo from your phone.
-        Maximum size: 5 MB.
-      </p>
+      <p class="muted">Maximum photo size: 5 MB.</p>
 
-      <button type="submit">
-        Add Product
+      <button id="addButton" type="submit">
+        Add product
       </button>
 
     </form>
-
-    <p id="message"></p>
-
   </section>
 
   <section class="panel">
-
-    <h3>My products</h3>
-
-    <div id="products">
-      Loading products...
-    </div>
-
+    <h2>My products</h2>
+    <div id="productsList">Loading your products...</div>
   </section>
+
+  <div class="back">
+    <a href="index.html">Back to GeoMarket Kenya</a>
+  </div>
 
 </main>
 
 <script type="module">
 
-import { createClient } from
-"https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+  import { createClient } from
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-// SUPABASE CONNECTION
+  // CORRECT GEOMARKET KENYA PROJECT
+  const SUPABASE_URL =
+    "https://mudphotazcvjwumgbway.supabase.co";
 
-const SUPABASE_URL =
-"https://mudphotazcvjwumgbway.supabase.co";
+  // CURRENT DEFAULT PUBLISHABLE API KEY
+  const SUPABASE_ANON_KEY =
+    "sb_publishable_7p9KkQ5SeRGP-e2XDYuIUg_KI3xofBD";
 
-const SUPABASE_ANON_KEY =
-"sb_publishable_c-lHSBdFLg7EhiTRBBXh6A_rf1mJtff";
+  const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
 
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+  let currentUser = null;
 
-console.log("Supabase project:", SUPABASE_URL);
+  const accountStatus =
+    document.getElementById("accountStatus");
 
-// PAGE ELEMENTS
+  const statusMessage =
+    document.getElementById("statusMessage");
 
-const message = document.getElementById("message");
+  const productsList =
+    document.getElementById("productsList");
 
-const productsDiv =
-document.getElementById("products");
+  const addButton =
+    document.getElementById("addButton");
 
-const sellerEmail =
-document.getElementById("seller-email");
+  function showMessage(message, isError = false) {
+    statusMessage.style.color =
+      isError ? "#c62828" : "green";
 
-let currentUser = null;
-
-// LOAD SELLER PRODUCTS
-
-async function loadProducts() {
-
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("seller_id", currentUser.id)
-    .order("created_at", {
-      ascending: false
-    });
-
-  if (error) {
-    productsDiv.textContent =
-      "Could not load products: " + error.message;
-    return;
+    statusMessage.textContent = message;
   }
 
-  productsDiv.innerHTML = "";
-
-  if (!data || data.length === 0) {
-    productsDiv.textContent =
-      "You have not added any products yet.";
-    return;
-  }
-
-  data.forEach(product => {
-
-    const item = document.createElement("div");
-    item.className = "product";
-
-    const name = document.createElement("h3");
-    name.textContent = product.title;
-
-    const price = document.createElement("p");
-
-    price.textContent =
-      "Price: KSh " +
-      Number(product.price_ksh).toLocaleString("en-KE");
-
-    const description = document.createElement("p");
-    description.textContent =
-      product.description || "";
-
-    const category = document.createElement("p");
-    category.textContent =
-      "Category: " + (product.category || "");
-
-    const location = document.createElement("p");
-    location.textContent =
-      "Location: " + (product.location || "Kenya");
-
-    item.append(
-      name,
-      price,
-      description,
-      category,
-      location
-    );
-
-    if (product.image_url) {
-
-      const image = document.createElement("img");
-
-      image.src = product.image_url;
-      image.alt = product.title;
-      image.loading = "lazy";
-
-      item.appendChild(image);
-    }
-
-    productsDiv.appendChild(item);
-
-  });
-
-}
-
-// CHECK SELLER LOGIN
-
-async function start() {
-
-  try {
-
-    const { data, error } =
-      await supabase.auth.getUser();
-
-    if (error) throw error;
-
-    if (!data.user) {
-      window.location.href = "login.html";
-      return;
-    }
-
-    currentUser = data.user;
-
-    const {
-      data: profile,
-      error: profileError
-    } = await supabase
-      .from("profiles")
-      .select("account_type")
-      .eq("id", currentUser.id)
-      .maybeSingle();
-
-    if (profileError) throw profileError;
-
-    if (
-      !profile ||
-      profile.account_type !== "seller"
-    ) {
-
-      document.querySelector(".dashboard").textContent =
-        "Seller access required.";
-
-      return;
-    }
-
-    sellerEmail.textContent =
-      currentUser.email;
-
-    await loadProducts();
-
-  } catch (error) {
-
-    sellerEmail.textContent =
-      "Login error: " + error.message;
-
-    console.error("Dashboard error:", error);
-
-  }
-
-}
-
-// ADD PRODUCT AND UPLOAD PHOTO
-
-document.getElementById("product-form").addEventListener(
-  "submit",
-  async event => {
-
-    event.preventDefault();
-
-    if (!currentUser) {
-      message.textContent =
-        "Please log in first.";
-      return;
-    }
-
-    const form = event.target;
-
-    const button =
-      form.querySelector('button[type="submit"]');
-
-    const imageFile =
-      document.getElementById("image").files[0];
-
-    button.disabled = true;
-    button.textContent = "Adding product...";
-    message.textContent = "";
-
-    let uploadedPath = null;
-
+  // VERIFY SELLER LOGIN
+  async function checkSellerLogin() {
     try {
+      const { data, error } =
+        await supabase.auth.getUser();
 
-      let imageUrl = null;
+      if (error) throw error;
 
-      if (imageFile) {
-
-        if (!imageFile.type.startsWith("image/")) {
-          throw new Error(
-            "Please select a valid image."
-          );
-        }
-
-        if (imageFile.size > 5 * 1024 * 1024) {
-          throw new Error(
-            "Image must be smaller than 5 MB."
-          );
-        }
-
-        const fileExt =
-          imageFile.name.split(".").pop().toLowerCase();
-
-        const filePath =
-          `${currentUser.id}/${crypto.randomUUID()}.${fileExt}`;
-
-        button.textContent = "Uploading photo...";
-
-        const {
-          error: uploadError
-        } = await supabase.storage
-          .from("product-images")
-          .upload(
-            filePath,
-            imageFile,
-            {
-              cacheControl: "3600",
-              contentType: imageFile.type,
-              upsert: false
-            }
-          );
-
-        if (uploadError) {
-          throw new Error(
-            "Photo upload failed: " +
-            uploadError.message
-          );
-        }
-
-        uploadedPath = filePath;
-
-        const {
-          data: publicUrlData
-        } = supabase.storage
-          .from("product-images")
-          .getPublicUrl(filePath);
-
-        imageUrl = publicUrlData.publicUrl;
-
+      if (!data.user) {
+        window.location.href = "login.html";
+        return;
       }
 
-      button.textContent = "Saving product...";
+      currentUser = data.user;
 
-      const { error } = await supabase
-        .from("products")
-        .insert({
-          seller_id: currentUser.id,
-          title: document.getElementById("name").value.trim(),
-          description: document.getElementById("description").value.trim(),
-          price_ksh: Number(
-            document.getElementById("price").value
-          ),
-          category: document.getElementById("category").value.trim(),
-          location: document.getElementById("location").value.trim(),
-          image_url: imageUrl,
-          status: "active"
-        });
+      const { data: profile, error: profileError } =
+        await supabase
+          .from("profiles")
+          .select("account_type")
+          .eq("id", currentUser.id)
+          .maybeSingle();
 
-      if (error) {
+      if (profileError) throw profileError;
 
-        if (uploadedPath) {
-          await supabase.storage
-            .from("product-images")
-            .remove([uploadedPath]);
-        }
-
-        throw new Error(error.message);
+      if (!profile || profile.account_type !== "seller") {
+        await supabase.auth.signOut();
+        window.location.href = "login.html";
+        return;
       }
 
-      message.textContent =
-        "Product added successfully!";
-
-      form.reset();
+      accountStatus.textContent =
+        "Seller account: " + currentUser.email;
 
       await loadProducts();
 
     } catch (error) {
+      accountStatus.textContent =
+        "Could not verify seller login.";
 
-      message.textContent =
-        error.message || "Something went wrong.";
+      showMessage(
+        "Login error: " + error.message,
+        true
+      );
 
-      console.error("Product error:", error);
-
-    } finally {
-
-      button.disabled = false;
-      button.textContent = "Add Product";
-
+      productsList.textContent =
+        "Products could not be loaded.";
     }
-
   }
-);
 
-// LOG OUT
+  // LOAD SELLER PRODUCTS
+  async function loadProducts() {
+    productsList.textContent =
+      "Loading your products...";
 
-document.getElementById("logout").addEventListener(
-  "click",
-  async () => {
-
-    const { error } = await supabase.auth.signOut();
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("seller_id", currentUser.id)
+      .order("created_at", { ascending: false });
 
     if (error) {
-      message.textContent = error.message;
+      productsList.textContent =
+        "Could not load products.";
+
+      showMessage(
+        "Products error: " + error.message,
+        true
+      );
+
       return;
     }
 
-    window.location.href = "login.html";
+    productsList.innerHTML = "";
 
+    if (!data || data.length === 0) {
+      productsList.textContent =
+        "You have not added any products yet.";
+      return;
+    }
+
+    data.forEach(product => {
+      const item = document.createElement("div");
+      item.className = "product";
+
+      if (product.image_url) {
+        const image = document.createElement("img");
+        image.src = product.image_url;
+        image.alt = product.title || "Product photo";
+        item.appendChild(image);
+      }
+
+      const name = document.createElement("h3");
+      name.textContent =
+        product.title || "Untitled product";
+      item.appendChild(name);
+
+      const price = document.createElement("p");
+      price.textContent =
+        "Price: KSh " +
+        Number(product.price_ksh || 0).toLocaleString("en-KE");
+      item.appendChild(price);
+
+      const category = document.createElement("p");
+      category.textContent =
+        "Category: " + (product.category || "");
+      item.appendChild(category);
+
+      const location = document.createElement("p");
+      location.textContent =
+        "Location: " + (product.location || "");
+      item.appendChild(location);
+
+      const description = document.createElement("p");
+      description.textContent =
+        product.description || "";
+      item.appendChild(description);
+
+      const status = document.createElement("p");
+      status.className = "muted";
+      status.textContent =
+        "Status: " + (product.status || "unknown");
+      item.appendChild(status);
+
+      productsList.appendChild(item);
+    });
   }
-);
 
-// START DASHBOARD
+  // ADD NEW PRODUCT
+  document.getElementById("productForm")
+    .addEventListener("submit", async event => {
 
-start();
+      event.preventDefault();
+
+      if (!currentUser) {
+        showMessage(
+          "Please log in again.",
+          true
+        );
+        return;
+      }
+
+      addButton.disabled = true;
+      addButton.textContent = "Adding product...";
+
+      showMessage("");
+
+      try {
+        const title =
+          document.getElementById("title").value.trim();
+
+        const price =
+          Number(document.getElementById("price").value);
+
+        const category =
+          document.getElementById("category").value;
+
+        const location =
+          document.getElementById("location").value.trim();
+
+        const description =
+          document.getElementById("description").value.trim();
+
+        const imageFile =
+          document.getElementById("image").files[0];
+
+        if (!title || !price || price <= 0 ||
+            !category || !location) {
+          throw new Error(
+            "Please complete all required fields."
+          );
+        }
+
+        let imageUrl = null;
+
+        // OPTIONAL PHOTO UPLOAD
+        if (imageFile) {
+
+          if (imageFile.size > 5 * 1024 * 1024) {
+            throw new Error(
+              "Photo must be smaller than 5 MB."
+            );
+          }
+
+          if (!imageFile.type.startsWith("image/")) {
+            throw new Error(
+              "Please select a valid image."
+            );
+          }
+
+          const extension =
+            imageFile.name.split(".").pop().toLowerCase();
+
+          const filePath =
+            currentUser.id + "/" +
+            Date.now() + "." + extension;
+
+          const { error: uploadError } =
+            await supabase
+              .storage
+              .from("product-images")
+              .upload(filePath, imageFile, {
+                contentType: imageFile.type,
+                upsert: false
+              });
+
+          if (uploadError) {
+            throw new Error(
+              "Photo upload failed: " +
+              uploadError.message
+            );
+          }
+
+          const { data: publicData } =
+            supabase
+              .storage
+              .from("product-images")
+              .getPublicUrl(filePath);
+
+          imageUrl = publicData.publicUrl;
+        }
+
+        // SAVE PRODUCT
+        const { error: insertError } =
+          await supabase
+            .from("products")
+            .insert({
+              seller_id: currentUser.id,
+              title: title,
+              description: description,
+              category: category,
+              price_ksh: price,
+              location: location,
+              image_url: imageUrl,
+              status: "active"
+            });
+
+        if (insertError) throw insertError;
+
+        showMessage(
+          "Product added successfully."
+        );
+
+        document.getElementById("productForm").reset();
+
+        await loadProducts();
+
+      } catch (error) {
+        showMessage(error.message, true);
+
+      } finally {
+        addButton.disabled = false;
+        addButton.textContent = "Add product";
+      }
+    });
+
+  // LOG OUT
+  document.getElementById("logoutButton")
+    .addEventListener("click", async () => {
+
+      const { error } =
+        await supabase.auth.signOut();
+
+      if (error) {
+        showMessage(
+          "Logout error: " + error.message,
+          true
+        );
+        return;
+      }
+
+      window.location.href = "login.html";
+    });
+
+  // START DASHBOARD
+  checkSellerLogin();
 
 </script>
 
