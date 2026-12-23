@@ -1,200 +1,146 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | GeoMarket Kenya</title>
-
+  <title>Seller Login | GeoMarket Kenya</title>
   <style>
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: #f1f5fb;
       font-family: Arial, sans-serif;
-      padding: 20px;
+      color: #172033;
     }
-
-    .box {
+    .container {
+      width: 100%;
       max-width: 420px;
-      margin: 40px auto;
       background: white;
-      padding: 25px;
-      border-radius: 12px;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 5px 24px rgba(0,0,0,.08);
     }
-
-    input, button {
+    h1 { text-align: center; color: #1456a0; margin-top: 0; }
+    p { text-align: center; color: #667085; }
+    label { display: block; margin: 16px 0 6px; font-weight: bold; }
+    input {
       width: 100%;
       padding: 13px;
-      margin: 10px 0;
-      box-sizing: border-box;
+      border: 1px solid #ccd5e1;
+      border-radius: 8px;
+      font-size: 16px;
     }
-
-    input {
-      border: 1px solid #ccd5e3;
-      border-radius: 7px;
-    }
-
     button {
-      background: #1764c0;
-      color: white;
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
       border: 0;
-      border-radius: 7px;
+      border-radius: 8px;
+      background: #1456a0;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
     }
-
-    button:disabled {
-      opacity: 0.6;
-    }
-
-    #message {
-      overflow-wrap: anywhere;
-    }
+    button:disabled { opacity: .6; cursor: wait; }
+    #message { margin-top: 16px; font-size: 14px; }
+    a { color: #1456a0; }
+    .back { text-align: center; margin-top: 20px; }
   </style>
 </head>
-
 <body>
+  <main class="container">
+    <h1>GeoMarket Kenya</h1>
+    <p>Seller account login</p>
 
-<main class="box">
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="email" required>
 
-  <h1>GeoMarket Kenya</h1>
-  <h2>Seller Login</h2>
+      <label for="password">Password</label>
+      <input id="password" type="password"
+             autocomplete="current-password" required>
 
-  <form id="login-form">
+      <button id="loginButton" type="submit">Log in</button>
+    </form>
 
-    <input
-      id="email"
-      type="email"
-      placeholder="Email address"
-      required
-    >
+    <div id="message" role="status"></div>
+    <div class="back">
+      <a href="index.html">Back to GeoMarket Kenya</a>
+    </div>
+  </main>
 
-    <input
-      id="password"
-      type="password"
-      placeholder="Password"
-      required
-    >
+  <script type="module">
+    import { createClient } from
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    <button type="submit">
-      Log In
-    </button>
+    const SUPABASE_URL =
+      "https://mudphotazcvjwumgbway.supabase.co";
 
-  </form>
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_7p9KkQ5SeRGP-e2XDYuIUg_KI3xofBD";
 
-  <p id="message"></p>
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
 
-  <p>
-    New seller?
-    <a href="seller-register.html">Register here</a>
-  </p>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
 
-</main>
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
 
-<script type="module">
+      message.textContent = "";
+      button.disabled = true;
+      button.textContent = "Logging in...";
 
-import { createClient } from
-"https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
 
-// SUPABASE CONNECTION
+      try {
+        const { data, error } =
+          await supabase.auth.signInWithPassword({
+            email,
+            password
+          });
 
-const SUPABASE_URL =
-"https://mudphotazcvjwumgbway.supabase.co";
+        if (error) throw error;
 
-const SUPABASE_ANON_KEY =
-"sb_publishable_c-lHSBdFLg7EhiTRBBXh6A_rf1mJtff";
+        const { data: profile, error: profileError } =
+          await supabase
+            .from("profiles")
+            .select("account_type")
+            .eq("id", data.user.id)
+            .maybeSingle();
 
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+        if (profileError) throw profileError;
 
-// PAGE ELEMENTS
+        if (!profile || profile.account_type !== "seller") {
+          await supabase.auth.signOut();
+          throw new Error(
+            "This account is not registered as a seller."
+          );
+        }
 
-const form = document.getElementById("login-form");
-const message = document.getElementById("message");
-const button = form.querySelector("button");
+        message.style.color = "green";
+        message.textContent = "Login successful. Opening dashboard...";
 
-// SELLER LOGIN
+        window.location.href = "seller-dashboard.html";
 
-form.addEventListener("submit", async (event) => {
-
-  event.preventDefault();
-
-  button.disabled = true;
-  message.textContent = "Checking login...";
-
-  const email =
-    document.getElementById("email").value.trim();
-
-  const password =
-    document.getElementById("password").value;
-
-  try {
-
-    // AUTHENTICATE SELLER
-
-    const { data, error } =
-      await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
-
-    if (error) throw error;
-
-    if (!data.user) {
-      throw new Error("No user returned.");
-    }
-
-    message.textContent =
-      "Checking seller profile...";
-
-    // CHECK SELLER PROFILE
-
-    const {
-      data: profile,
-      error: profileError
-    } = await supabase
-      .from("profiles")
-      .select("id, account_type")
-      .eq("id", data.user.id)
-      .maybeSingle();
-
-    if (profileError) throw profileError;
-
-    if (!profile) {
-      throw new Error("Seller profile not found.");
-    }
-
-    // VERIFY SELLER ACCOUNT
-
-    if (profile.account_type !== "seller") {
-      throw new Error(
-        "This account is not registered as a seller."
-      );
-    }
-
-    message.textContent =
-      "Login successful! Opening dashboard...";
-
-    // OPEN DASHBOARD
-
-    window.location.href =
-      "./seller-dashboard.html";
-
-  } catch (err) {
-
-    console.error("SELLER LOGIN ERROR:", err);
-
-    message.textContent =
-      "Login failed: " +
-      (err.message || "Unknown error");
-
-    button.disabled = false;
-
-  }
-
-});
-
-</script>
-
+      } catch (error) {
+        message.style.color = "#c62828";
+        message.textContent = "Login error: " + error.message;
+        button.disabled = false;
+        button.textContent = "Log in";
+      }
+    });
+  </script>
 </body>
 </html>
