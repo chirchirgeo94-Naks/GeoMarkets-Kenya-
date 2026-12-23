@@ -4,7 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Seller Dashboard | GeoMarket Kenya</title>
+
   <link rel="stylesheet" href="styles.css">
 
   <style>
@@ -90,6 +92,7 @@
   </p>
 
   <section class="panel">
+
     <h3>Seller account</h3>
 
     <p id="seller-email">Checking login...</p>
@@ -97,6 +100,7 @@
     <button id="logout" type="button">
       Log out
     </button>
+
   </section>
 
   <section class="panel">
@@ -189,7 +193,7 @@ const SUPABASE_URL =
 "https://mudphotazcvjwumgbway.supabase.co";
 
 const SUPABASE_ANON_KEY =
-"sb_publishable_7p9KkQ5SeRGP-e2XDYuIUg_KI3xofBD";
+"sb_publishable_c-lHSBdFLg7EhiTRBBXh6A_rf1mJtff";
 
 const supabase = createClient(
   SUPABASE_URL,
@@ -245,6 +249,7 @@ async function loadProducts() {
     name.textContent = product.title;
 
     const price = document.createElement("p");
+
     price.textContent =
       "Price: KSh " +
       Number(product.price_ksh).toLocaleString("en-KE");
@@ -397,7 +402,6 @@ document.getElementById("product-form").addEventListener(
         button.textContent = "Uploading photo...";
 
         const {
-          data: uploadData,
           error: uploadError
         } = await supabase.storage
           .from("product-images")
